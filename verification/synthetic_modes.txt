@@ -1,0 +1,21 @@
+best validation return -0.5379457496233127
+full {'ms_too_few': 1.0, 'TP': 2.25, 'CR': 25.0, 'ms_timeout': 0.0, 'unfinished': 5.0, 'reward': -4.6826388888888895, 'MS': None, 'DU': 21.84027777777778, 'AWT': 12.413699317501788}
+best validation return -0.5379457496233127
+scratch {'ms_too_few': 1.0, 'TP': 2.25, 'CR': 25.0, 'ms_timeout': 0.0, 'unfinished': 5.0, 'reward': -4.6826388888888895, 'MS': None, 'DU': 21.84027777777778, 'AWT': 12.413699317501788}
+best validation return -0.5358333333333336
+no_ste {'ms_too_few': 1.0, 'TP': 2.25, 'CR': 25.0, 'ms_timeout': 0.0, 'unfinished': 5.0, 'reward': -4.683519062343047, 'MS': None, 'DU': 21.833401422667166, 'AWT': 12.395215674964467}
+best validation return -4.648313492063492
+no_dpm {'ms_too_few': 1.0, 'TP': 0.0, 'CR': 0.0, 'ms_timeout': 0.0, 'unfinished': 8.0, 'reward': -9.155119047619047, 'MS': None, 'DU': 0.0, 'AWT': None}
+best validation return 3.1475516400189507
+no_cag {'ms_too_few': 1.0, 'TP': 5.25, 'CR': 37.5, 'ms_timeout': 0.0, 'unfinished': 1.0, 'reward': 2.0111894341376457, 'MS': None, 'DU': 49.04032544031146, 'AWT': 14.624520677794074}
+best validation return -0.5379457496233127
+no_comm {'ms_too_few': 1.0, 'TP': 2.25, 'CR': 25.0, 'ms_timeout': 0.0, 'unfinished': 5.0, 'reward': -4.6826388888888895, 'MS': None, 'DU': 21.84027777777778, 'AWT': 12.413699317501788}
+best validation return 5.72861111111111
+mappo {'ms_too_few': 1.0, 'TP': 5.625, 'CR': 37.5, 'ms_timeout': 0.0, 'unfinished': 0.5, 'reward': 3.3848005452487566, 'MS': None, 'DU': 50.68963099586702, 'AWT': 12.714316436496837}
+best validation return -4.648313492063492
+mappo_dpm {'ms_too_few': 1.0, 'TP': 0.0, 'CR': 0.0, 'ms_timeout': 0.0, 'unfinished': 8.0, 'reward': -9.155119047619047, 'MS': None, 'DU': 0.0, 'AWT': None}
+fcfs {'ms_too_few': 1.0, 'TP': 5.625, 'CR': 0.0, 'ms_timeout': 0.0, 'unfinished': 0.5, 'reward': 3.534800545248756, 'MS': None, 'DU': 50.68963099586702, 'AWT': 12.714316436496837}
+spt {'ms_too_few': 1.0, 'TP': 5.25, 'CR': 0.0, 'ms_timeout': 0.0, 'unfinished': 1.0, 'reward': 2.920494989693201, 'MS': None, 'DU': 49.161853218089234, 'AWT': 12.419831138452093}
+ga {'ms_too_few': 1.0, 'TP': 5.25, 'CR': 0.0, 'ms_timeout': 0.0, 'unfinished': 1.0, 'reward': 3.2212403056811185, 'MS': None, 'DU': 49.78616558257818, 'AWT': 12.41350489175033}
+best validation return 3.438693465560293
+ddpg {'ms_too_few': 1.0, 'TP': 4.5, 'CR': 25.0, 'ms_timeout': 0.0, 'unfinished': 2.0, 'reward': -1.8080555555555555, 'MS': None, 'DU': 39.53125, 'AWT': 13.765868008157351}

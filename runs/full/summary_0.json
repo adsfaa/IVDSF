@@ -1,0 +1,56 @@
+{
+  "AWT": {
+    "mean": 28.662706592882937,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "CR": {
+    "mean": 162.5,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "DU": {
+    "mean": 38.20791746173136,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "MS": {
+    "mean": null,
+    "sd": null,
+    "seeds": 0,
+    "ci95_halfwidth": null
+  },
+  "TP": {
+    "mean": 3.75,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "ms_timeout": {
+    "mean": 0.0,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "ms_too_few": {
+    "mean": 1.0,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "reward": {
+    "mean": -1.5714698982317188,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  },
+  "unfinished": {
+    "mean": 3.0,
+    "sd": null,
+    "seeds": 1,
+    "ci95_halfwidth": null
+  }
+}

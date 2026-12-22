@@ -1,0 +1,16 @@
+test_batch (test_inputs.Inputs.test_batch) ... ok
+test_cross (test_inputs.Inputs.test_cross) ... ok
+test_ocel (test_inputs.Inputs.test_ocel) ... ok
+test_advantage (test_ivdsf.Checks.test_advantage) ... ok
+test_conflict (test_ivdsf.Checks.test_conflict) ... ok
+test_full_size_causal (test_ivdsf.Checks.test_full_size_causal) ... ok
+test_generation (test_ivdsf.Checks.test_generation) ... ok
+test_graph (test_ivdsf.Checks.test_graph) ... ok
+test_labels (test_ivdsf.Checks.test_labels) ... ok
+test_peak (test_ivdsf.Checks.test_peak) ... ok
+test_split (test_ivdsf.Checks.test_split) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.945s
+
+OK

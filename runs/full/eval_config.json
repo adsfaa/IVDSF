@@ -1,0 +1,42 @@
+{
+  "mode": "full",
+  "small": true,
+  "cross": false,
+  "sample": false,
+  "evaluate": true,
+  "n": 4,
+  "m": 6,
+  "steps": 16,
+  "episodes": 2,
+  "epochs": 2,
+  "micro": 8,
+  "batch": 16,
+  "validate": 1,
+  "pretrain": 1,
+  "seeds": [
+    42
+  ],
+  "offline": [],
+  "noise": 0,
+  "csv": null,
+  "out": "runs",
+  "device": "cpu",
+  "splits": [
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    [
+      7
+    ],
+    [
+      8,
+      9
+    ]
+  ]
+}
