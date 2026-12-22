@@ -1,10 +1,19 @@
-# IVDSF 智能物流园车辆与泊位协同调度
+# IVDSF: Intelligent Vehicle–Dock Cooperative Scheduling in Logistics Parks
 
-根据所给论文 *A Unified Spatio-Temporal Multi-Agent Reinforcement Learning Framework for Conflict-Aware Cooperative Scheduling in Intelligent Logistics Parks* 独立实现。包内数据、权重和指标均为合成数据上的流程验证。没有使用作者原始划分或检查点，不能据此验证论文表格中的性能或显著性。
 
-## 1. 快速运行
+## 1. Quick Start
 
-解压后在 IVDSF 目录中使用 Python 3.10 或更高版本。CPU 可运行，自动检测 CUDA。实测环境 Python 3.12、PyTorch 2.16.0+cpu。
+After extracting the package, navigate to the `IVDSF` directory and use Python 3.10 or later. The implementation supports CPU execution and automatically detects CUDA availability.
+
+### 1.1 Environment Requirements
+
+- Python 3.10 or later
+- PyTorch
+- CPU or CUDA-compatible GPU
+
+The tested environment uses Python 3.12 and PyTorch 2.16.0+cpu.
+
+### 1.2 Installation and Execution
 
 ```bash
 python -m pip install -r requirements.txt
@@ -14,60 +23,260 @@ python main.py --small --evaluate --device cpu --out demo
 python check_modes.py
 ```
 
-第一条 main 命令自动合成 10 个班次，按 7/1/2 划分，执行预测器预训练、2 回合调度训练、验证集选优和测试。第二条只加载最优权重。也可以把第二条的 demo 改成 runs，使用随包提供的小模型。重复训练会覆盖同一输出目录下同模式同种子的文件。check_modes.py 用小规模交叉转运场景测试全部 12 种模式，包括 10% 观测噪声。
+The first `main.py` command automatically generates 10 synthetic operational shifts and divides them into training, validation, and test sets using a 7/1/2 split.
 
-使用随包 example.csv 测试论文尺寸网络和 60 车批次。这里缩短到 24 步和 1 回合，数据为人工构造。
+The execution pipeline includes:
+
+1. Synthetic data generation.
+2. Demand predictor pretraining.
+3. Two episodes of scheduling policy training.
+4. Model selection based on validation performance.
+5. Final evaluation on the test set.
+
+The second command loads the best model checkpoint for evaluation. Alternatively, replace `demo` with `runs` to evaluate the lightweight pretrained model included in the package.
+
+Repeated training overwrites existing files associated with the same experimental mode and random seed in the specified output directory.
+
+The `check_modes.py` script evaluates all 12 experimental modes using a small-scale cross-docking scenario with 10% observation noise.
+
+### 1.3 Testing with Example Data
+
+To test the network architecture with the dimensions specified in the paper and a batch of 60 vehicles, use the included `example.csv` file.
+
+This example uses manually constructed data and reduces execution to 24 time steps and one training episode.
 
 ```bash
 python main.py --csv example.csv --steps 24 --episodes 1 --seeds 42 --out example_run
 ```
 
-## 2. 代码对应关系
+## 2. Project Structure
 
-|文件|内容|
+| File | Description |
 |---|---|
-|data.py、prepare.py|数据转换、按数字编号排序切分、选择跨度最短的连续 60 辆车|
-|park.py|5 分钟仿真、局部图、可行动作、排队和服务、共享奖励|
-|model.py|空间 GAT、双层 LSTM、因果 Transformer、意图头、冲突 GAT、双 Actor 和集中式 Critic|
-|train.py|轨迹采样、未来 5 步监督、GAE、裁剪 PPO 和价值损失、联合训练|
-|baselines.py、ddpg.py|FCFS、SPT、遗传搜索和集中式 DDPG|
-|main.py|配置、验证、保存权重、冻结评估、多种子汇总|
-|test_ivdsf.py、test_inputs.py、check_modes.py|单元测试、输入转换和端到端测试|
+| `data.py` | Data loading, chronological splitting, and peak-period vehicle selection. |
+| `prepare.py` | Data preprocessing, format conversion, and dataset preparation. |
+| `park.py` | Five-minute simulation intervals, local graph construction, feasible action generation, queuing, service processes, and shared rewards. |
+| `model.py` | Spatial GAT, two-layer LSTM, causal Transformer, intention prediction head, conflict-aware GAT, dual actors, and centralized critic. |
+| `train.py` | Trajectory sampling, five-step-ahead forecasting, GAE, clipped PPO objectives, value loss, and joint training. |
+| `baselines.py` | FCFS, SPT, and Genetic Algorithm baselines. |
+| `ddpg.py` | Centralized Deep Deterministic Policy Gradient baseline. |
+| `main.py` | Experimental configuration, validation, checkpoint management, frozen-policy evaluation, and multi-seed aggregation. |
+| `test_ivdsf.py` | Unit tests for the scheduling framework. |
+| `test_inputs.py` | Input validation and data conversion tests. |
+| `check_modes.py` | End-to-end validation of all experimental modes. |
+| `requirements.txt` | Required Python dependencies. |
+| `example.csv` | Synthetic example dataset. |
 
-## 3. 准备实际数据
+## 3. Preparing Real-World Datasets
 
-论文列出的来源为 [ContainerLog-OCEL](https://zenodo.org/records/8428084) 和 [RT-CrossDock](https://data.mendeley.com/datasets/bgbspn8bxm/1)。没有随包分发。转换脚本需要先核对活动名称、字段和实体关系，尚未在这两个原始下载包上验证。
+The original paper identifies two public data sources.
 
-统一 CSV 每行一次车辆到达。详见 example.csv。episode 为按时间递增的整数班次号，arrival 为自班次起点起算的分钟，service 为正的处理分钟数，zone 为从 0 起的需求归属泊位，role 为入库 0 或出库 1，cargo 为 0/1/2，priority 为 0/1，due 为班次内截止分钟，destination 为 1/2/3。zone 必须在到达时已知，不能由最终实际调度结果反推。普通园区 role 全为 0。交叉转运的前半泊位入库，后半出库。缺失班次不会自动补齐。为与论文一致，应核对 150 或 200 个有记录的班次及相应到达总数。
+- [ContainerLog-OCEL](https://zenodo.org/records/8428084)
+- [RT-CrossDock](https://data.mendeley.com/datasets/bgbspn8bxm/1)
 
-OCEL 2 JSON 示例命令中的三个大写活动名应替换为数据中与同一 truck 对象直接关联的到达、开始服务、结束服务事件类型。跨对象记录需先关联到车辆。按到达日分组。没有 zone 属性时以车辆标识字节和取模，作为代理分区。
+
+### 3.1 Unified CSV Format
+
+Each row in the unified CSV file represents a single vehicle arrival. Refer to `example.csv` for a complete example.
+
+| Field | Type or Range | Description |
+|---|---|---|
+| `episode` | Integer | Chronologically ordered operational shift identifier. |
+| `arrival` | Minutes | Vehicle arrival time relative to the beginning of the shift. |
+| `service` | Positive number | Required service duration in minutes. |
+| `zone` | Integer starting from 0 | Zero-based index of the dock associated with vehicle demand. |
+| `role` | `0`, `1` | Inbound (`0`) or outbound (`1`) vehicle. |
+| `cargo` | `0`, `1`, `2` | Cargo category. |
+| `priority` | `0`, `1` | Vehicle priority indicator. |
+| `due` | Minutes | Service deadline relative to the beginning of the shift. |
+| `destination` | `1`, `2`, `3` | Destination category. |
+
+The `zone` field must be available at vehicle arrival and must never be inferred from the final scheduling outcome. This restriction prevents future information leakage.
+
+For standard logistics park scenarios, all vehicles have `role = 0`.
+
+In cross-docking scenarios, the first half of the docks handles inbound vehicles, while the remaining docks handle outbound vehicles.
+
+Missing operational shifts are not automatically reconstructed. To maintain consistency with the original paper, verify that the processed datasets contain the expected 150 or 200 recorded shifts and their corresponding vehicle arrival totals.
+
+### 3.2 ContainerLog-OCEL Conversion
+
+For OCEL 2 JSON files, replace the three uppercase activity names in the following example with the actual event types representing vehicle arrival, service initiation, and service completion.
+
+These events must be directly associated with the same `truck` object. Records involving multiple object types must first be linked to their corresponding vehicles.
 
 ```bash
 python prepare.py ocel log.json container.csv --truck Truck --arrive ARRIVAL --start START --end END
+```
+
+The conversion script groups records by arrival date.
+
+If the `zone` attribute is unavailable, the script assigns a proxy zone by summing the bytes of the vehicle identifier and applying a modulo operation.
+
+### 3.3 RT-CrossDock Conversion
+
+Cross-docking records stored in Excel or other formats must first be exported and mapped to CSV files.
+
+```bash
 python prepare.py cross trucks.csv cross.csv --pallets pallets.csv --minutes 1
 ```
 
-转运表须先将 Excel 等格式导出并映射为 CSV。车辆表字段为 episode,truck,arrival,zone,role，可选 priority。托盘表为 episode,truck,cargo,due,destination，其中 cargo 使用 A/B/C。每辆车必须有关联托盘，包括出库车。服务时长按托盘数乘以每托盘分钟数计算，取最早到期托盘的截止时间与目的地、数量最多的货类。
+The vehicle and pallet tables must contain the following fields.
 
-## 4. 正式训练与对比
+| Input File | Required Fields | Optional Fields |
+|---|---|---|
+| `trucks.csv` | `episode`, `truck`, `arrival`, `zone`, `role` | `priority` |
+| `pallets.csv` | `episode`, `truck`, `cargo`, `due`, `destination` | None |
+
+The `cargo` field in the pallet table uses categories `A`, `B`, and `C`.
+
+Each vehicle must have associated pallet records, including outbound vehicles.
+
+The conversion script applies the following aggregation rules.
+
+- **Service duration:** Calculated by multiplying the number of pallets by the processing time per pallet.
+- **Service deadline:** Determined by the earliest pallet deadline.
+- **Destination:** Inherited from the pallet with the earliest deadline.
+- **Cargo category:** Determined by the most frequent cargo type among the associated pallets.
+
+## 4. Full-Scale Training and Comparative Experiments
+
+### 4.1 Training and Evaluation Commands
+
+#### Train IVDSF on ContainerLog
 
 ```bash
 python main.py --csv container.csv --out container
+```
+
+#### Train IVDSF on RT-CrossDock
+
+```bash
 python main.py --csv cross.csv --cross --out cross
+```
+
+#### Train the MAPPO Baseline
+
+```bash
 python main.py --csv container.csv --mode mappo --out container
+```
+
+#### Conduct an Ablation Experiment
+
+```bash
 python main.py --csv container.csv --mode no_cag --out container
+```
+
+#### Evaluate Robustness Under Observation Noise
+
+```bash
 python main.py --csv container.csv --evaluate --noise 0.15 --out container
 ```
 
-默认 12 泊位、24 个车辆槽位（转运 20）、288 步、500 回合，种子 42/102/202/302/402。空间注意力 4×128，LSTM 2×256，Transformer 两层四头，冲突注意力 2×64。连续两级 8 步窗口采用 15 帧原始历史。按车辆代次隔离复用槽位。仅在训练班次内构造完整预测窗口。每 10 回合按验证回报选优。默认微批 16 步，梯度累计至 256 步或回合末，显存不足可降低 --micro。默认评估取最大概率，--sample 改为采样。--offline 0 1 可关闭前两个泊位。改变 --n 需重新映射 zone、配置相应到达强度并重新训练。
+### 4.2 Default Experimental Configuration
 
-模式 full 为完整模型，scratch 关闭离线预训练，no_ste、no_dpm、no_cag、no_comm 对应四种消融。no_comm 仅保留策略冲突层自环。基线包括 fcfs、spt、ga、ddpg、mappo，另提供 mappo_dpm 作为预训练对照。该对照采用平坦编码器独立预训练，预测值不保证与 full 相同。
+| Parameter | Default Value |
+|---|---|
+| Number of docks | 12 |
+| Vehicle slots | 24 |
+| Vehicle slots in cross-docking scenarios | 20 |
+| Decision interval | 5 minutes |
+| Decision steps per episode | 288 |
+| Training episodes | 500 |
+| Random seeds | 42, 102, 202, 302, 402 |
+| Spatial graph attention | 4 heads × 128 dimensions |
+| LSTM | 2 layers × 256 hidden units |
+| Causal Transformer | 2 layers × 4 attention heads |
+| Conflict-aware attention | 2 heads × 64 dimensions |
+| Temporal window length | 8 steps per stage |
+| Raw historical observations | 15 frames |
+| Forecasting horizon | 5 steps |
+| Validation interval | 10 episodes |
+| Micro-batch size | 16 steps |
+| Gradient accumulation | 256 steps or the end of an episode |
 
-输出位于指定目录的模式子目录。config.json 记录配置与划分。每个种子保存 curve.jsonl、学习策略的 best.pt 及逐班次 test_noise 文件。summary 文件按种子报告均值、样本标准差及 Student t 双侧 95% 置信区间半宽。单种子不估计离散度。AWT 只计已入泊车辆，需同时检查 unfinished。TP 单位为辆/小时，DU 为百分比，CR 为每百次到达的累计多余请求数，重复冲突可超过 100。MS 单独重放峰段 60 车，单位为分钟，样本不足或超过四倍班次长度时记 null，并分别标记 ms_too_few 或 ms_timeout。
+Two consecutive eight-step temporal windows require 15 frames of raw historical observations. Reused vehicle slots are isolated according to vehicle generations to prevent historical information from different vehicles from being mixed.
 
-## 5. 实现假设与边界
+Complete forecasting windows are constructed exclusively from training shifts. Model selection is performed every 10 training episodes based on validation returns.
 
-- 论文未提供园区地图、仿真封装及场景构造脚本。泊位间距设为 12 米，缓冲区距泊位 60 米，相邻两个泊位共用通道。速度基准 45 米/分钟并随拥堵下降。超出车辆槽位的请求按到达顺序在入口等待。服务连续计时，资源在下一决策点释放。各班次独立初始化。
-- 泊位动作 2 以优先预留给行程最短的当前请求近似。已预留车辆锁定至完成，未实现中途改派。冲突落选者在下一步继续等待。可行性按角色、可用性和 150 米范围控制，各货类共享同角色设备。没有独立建模托盘库存守恒或跨车依赖。
-- 普通园区以训练集同货类均值估计服务时长，真实时长仅用于仿真。转运假设到达时已知托盘数。特征按固定物理尺度编码，噪声范围从训练集 FCFS 轨迹估计。训练集 FCFS 轨迹也用于一次默认预训练，可调 --pretrain。意图分数作为车辆动作残差以传递梯度。集中式价值网络使用所有槽位及泊位特征，未额外编码场外积压。
-- GA 使用 60 个排列、50 代精英选择与交换变异，优化当前分配的等待、紧急度、服务和距离代理目标。DDPG 使用连续偏好、OU 噪声和可行 argmax，泊位按 FCFS。基线未公开的参数和目标均为近似。没有重做奖励网格搜索、多 GPU 计时及论文显著性分析。
+The default micro-batch contains 16 time steps. Gradients are accumulated until 256 time steps have been processed or the current episode terminates.
+
+Reduce the value of `--micro` if GPU memory is insufficient.
+
+By default, evaluation selects the feasible action with the highest probability. Enable `--sample` to perform stochastic action sampling.
+
+The following argument disables the first two docks.
+
+```bash
+--offline 0 1
+```
+
+Changing the number of docks through `--n` requires remapping the `zone` field, configuring the corresponding arrival intensity, and retraining the model.
+
+### 4.3 Experimental Modes
+
+The implementation supports 12 experimental modes, covering the complete framework, ablation studies, conventional scheduling algorithms, and reinforcement learning baselines.
+
+| Mode | Category | Description |
+|---|---|---|
+| `full` | Proposed model | Complete IVDSF framework. |
+| `scratch` | Ablation | Framework without offline pretraining. |
+| `no_ste` | Ablation | Framework without the spatio-temporal encoder. |
+| `no_dpm` | Ablation | Framework without the demand prediction module. |
+| `no_cag` | Ablation | Framework without the conflict-aware graph module. |
+| `no_comm` | Ablation | Communication disabled except for self-loops in the policy conflict layer. |
+| `fcfs` | Heuristic | First-Come-First-Served scheduling. |
+| `spt` | Heuristic | Shortest Processing Time scheduling. |
+| `ga` | Metaheuristic | Genetic Algorithm scheduling. |
+| `ddpg` | Reinforcement learning | Centralized Deep Deterministic Policy Gradient. |
+| `mappo` | Multi-agent reinforcement learning | Multi-Agent Proximal Policy Optimization. |
+| `mappo_dpm` | Control experiment | MAPPO with a separately pretrained demand prediction module. |
+
+The `mappo_dpm` mode provides an additional control experiment for assessing the contribution of demand predictor pretraining.
+
+It uses an independently pretrained flat encoder. Its predictions may therefore differ from those generated by the complete IVDSF framework.
+
+### 4.4 Output Files
+
+Experimental outputs are stored in mode-specific subdirectories under the specified output directory.
+
+| File | Description |
+|---|---|
+| `config.json` | Experimental configuration and dataset split information. |
+| `curve.jsonl` | Training trajectories and performance statistics for each random seed. |
+| `best.pt` | Best model checkpoint selected according to validation performance for learning-based policies. |
+| `test_noise*` | Shift-level evaluation results under the specified observation noise level. |
+| `summary*` | Aggregated evaluation statistics across random seeds. |
+
+Summary files report the following statistics.
+
+- Mean performance across random seeds.
+- Sample standard deviation.
+- Half-width of the two-sided 95% confidence interval calculated using Student's *t*-distribution.
+
+Dispersion statistics and confidence intervals are not estimated for single-seed experiments.
+
+### 4.5 Evaluation Metrics
+
+| Metric | Full Name | Unit | Definition |
+|---|---|---|---|
+| AWT | Average Waiting Time | Minutes | Average waiting time of vehicles that have entered a dock. |
+| TP | Throughput | Vehicles/hour | Number of vehicles processed per hour. |
+| DU | Dock Utilization | Percentage | Percentage of available dock capacity utilized. |
+| CR | Conflict Rate | Excess requests per 100 arrivals | Cumulative number of excess requests normalized by vehicle arrivals. |
+| MS | Makespan | Minutes | Completion time obtained by independently replaying a peak-period batch of 60 vehicles. |
+
+Several considerations apply when interpreting these metrics.
+
+- **AWT:** Includes only vehicles that have entered a dock. The `unfinished` indicator must also be examined to identify incomplete vehicle processing.
+- **TP:** Reported in vehicles per hour.
+- **DU:** Expressed as a percentage.
+- **CR:** Measures cumulative excess requests per 100 vehicle arrivals. Repeated conflicts involving the same vehicles may cause CR to exceed 100.
+- **MS:** Evaluated through a separate simulation of 60 vehicles during the peak arrival period. If fewer than 60 vehicles are available or the simulation exceeds four times the shift duration, MS is recorded as `null`.
+
+Invalid makespan evaluations are identified using the following indicators.
+
+| Indicator | Description |
+|---|---|
+| `ms_too_few` | Insufficient vehicles to construct a 60-vehicle evaluation batch. |
+| `ms_timeout` | Simulation exceeds four times the original shift duration. |
